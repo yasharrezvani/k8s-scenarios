@@ -1,0 +1,66 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-scheduling-demo
+  namespace: scheduling-lab
+  labels:
+    app: nginx-scheduling-demo
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: nginx-scheduling-demo
+
+  template:
+    metadata:
+      labels:
+        app: nginx-scheduling-demo
+
+    spec:
+
+      # Allow Pods to tolerate the dedicated node taint.
+      tolerations:
+        - key: "dedicated"
+          operator: "Equal"
+          value: "apps"
+          effect: "NoSchedule"
+
+      affinity:
+
+        # Schedule Pods only on nodes labeled with workload=apps.
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: workload
+                    operator: In
+                    values:
+                      - apps
+
+        # Prefer scheduling replicas on different nodes.
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - nginx-scheduling-demo
+
+                # Use the node hostname as the topology boundary.
+                topologyKey: kubernetes.io/hostname
+
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+
