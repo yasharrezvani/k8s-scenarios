@@ -1,0 +1,19 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+*~
+
+# Kubernetes sensitive files
+*.secret.yaml
+*.secrets.yaml
+.env
+.env.*
